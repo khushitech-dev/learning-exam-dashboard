@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Track skills, test yourself, find weak areas and improve - one repeatable learning loop.">
+<title>Learning Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/platform.css">
+</head>
+<body>
+<div class="app">
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">📚</div>
+      <div class="brand-text">
+        <span class="brand-name">Learning</span>
+        <span class="brand-sub">Dashboard</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav" aria-label="Main navigation">
+      <div class="nav-group-label">Learn</div>
+      <button class="nav-item active" data-page="dashboard" aria-current="page">
+        <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="programs">
+        <span class="nav-icon">🧩</span><span class="nav-label">My Skills</span>
+      </button>
+      <button class="nav-item" data-page="practice">
+        <span class="nav-icon">🎯</span><span class="nav-label">Practice</span>
+      </button>
+      <button class="nav-item" data-page="tests">
+        <span class="nav-icon">📝</span><span class="nav-label">Tests</span>
+      </button>
+
+      <div class="nav-group-label">Improve</div>
+      <button class="nav-item" data-page="analytics">
+        <span class="nav-icon">📈</span><span class="nav-label">Analytics</span>
+      </button>
+      <button class="nav-item" data-page="weak">
+        <span class="nav-icon">⚠️</span><span class="nav-label">Weak Areas</span>
+        <span class="nav-count zero" id="nav-weak-count">0</span>
+      </button>
+      <button class="nav-item" data-page="strong">
+        <span class="nav-icon">💪</span><span class="nav-label">Strong Areas</span>
+      </button>
+
+      <div class="nav-group-label">Library</div>
+      <button class="nav-item" data-page="roadmap">
+        <span class="nav-icon">🗺️</span><span class="nav-label">Roadmap</span>
+      </button>
+      <button class="nav-item" data-page="schedule">
+        <span class="nav-icon">📅</span><span class="nav-label">Schedule</span>
+      </button>
+      <button class="nav-item" data-page="summaries">
+        <span class="nav-icon">📖</span><span class="nav-label">Final Summaries</span>
+      </button>
+      <button class="nav-item" data-page="search">
+        <span class="nav-icon">🔍</span><span class="nav-label">Search</span>
+      </button>
+      <!-- Exam Study lives in the same repo (exam/) but, in local dev, runs as a
+           separate server on port 3000. The inline script below picks the right
+           URL per environment (localhost:3000 when served locally, /exam/ when
+           both apps share an origin such as Netlify) and lets you override it
+           with window.EXAM_STUDY_URL. The link pings the server first so it can
+           show a helpful message instead of opening a dead tab. -->
+      <a class="nav-item" id="nav-exam-study" data-external-link href="http://localhost:3000" target="_self"
+         title="Open the Exam Study Dashboard (PDF-based study app)">
+        <span class="nav-icon">🎓</span><span class="nav-label">Exam Study</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-user" data-page="profile" title="Your profile">
+        <span class="avatar" id="sidebar-avatar">LD</span>
+        <span class="brand-text">
+          <span class="su-name">Local Learner</span>
+          <span class="su-meta" id="sidebar-user-meta">0 topics done</span>
+        </span>
+        <span class="su-chevron">›</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" aria-pressed="false">
+        <span class="nav-icon">🌙</span><span class="nav-label" id="theme-label">Dark Mode</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ Main ============ -->
+  <div class="main">
+    <!-- Mobile header -->
+    <header class="mobile-header">
+      <button class="hamburger" id="hamburger" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <span class="brand-name">Learning Dashboard</span>
+      <button class="theme-toggle-icon" id="theme-toggle-mobile" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <!-- ============ Topbar ============ -->
+    <div class="topbar">
+      <div class="topbar-titles">
+        <h1 class="topbar-title" id="topbar-title">Dashboard</h1>
+        <span class="topbar-date" id="topbar-date"></span>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-search search-panel" id="topbar-search">
+          <span class="ts-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="topbar-search-input" autocomplete="off" spellcheck="false"
+                 placeholder="Search skills, topics, tests..."
+                 aria-label="Search skills, topics and tests" aria-expanded="false" aria-controls="search-results-pop">
+          <kbd class="ts-kbd" aria-hidden="true">/</kbd>
+          <div class="search-results-pop" id="search-results-pop" role="listbox" aria-label="Search results" hidden></div>
+        </div>
+        <div class="streak-chip" id="streak-chip" title="Consecutive days with activity">
+          <span class="sc-icon" aria-hidden="true">🔥</span>
+          <span class="sc-n" id="streak-count">0</span>
+          <span class="sc-label">day streak</span>
+        </div>
+        <div class="search-panel" style="position:relative">
+          <button class="icon-btn" id="notif-btn" aria-label="Notifications" aria-expanded="false" aria-controls="notif-panel">
+            <span aria-hidden="true">🔔</span>
+            <span class="notif-dot" id="notif-dot" hidden></span>
+          </button>
+          <div class="notif-panel" id="notif-panel" role="region" aria-label="Notifications" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <main class="content" id="content">
+      <!-- Dynamic content injected here -->
+    </main>
+
+    <!-- Mobile bottom bar: the 5 most-used destinations, thumb-reachable -->
+    <nav class="bottom-bar" id="bottom-bar" aria-label="Quick navigation">
+      <div class="bb-inner">
+        <button class="bb-item active" data-page="dashboard">
+          <span class="bb-icon" aria-hidden="true">📊</span><span>Home</span>
+        </button>
+        <button class="bb-item" data-page="programs">
+          <span class="bb-icon" aria-hidden="true">🧩</span><span>Skills</span>
+        </button>
+        <button class="bb-item" data-page="tests">
+          <span class="bb-icon" aria-hidden="true">📝</span><span>Tests</span>
+        </button>
+        <button class="bb-item" data-page="weak">
+          <span class="bb-icon" aria-hidden="true">⚠️</span><span>Weak</span>
+          <span class="bb-count zero" id="bb-weak-count">0</span>
+        </button>
+        <button class="bb-item" data-page="settings">
+          <span class="bb-icon" aria-hidden="true">⚙️</span><span>Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- Theme JS - must run before first paint to avoid a flash of the wrong theme -->
+<script>
+(function(){
+  var saved = localStorage.getItem('learningDashboard_theme');
+  var theme = saved || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
+
+<script src="assets/lib/jspdf.umd.min.js"></script>
+<script src="assets/js/notes-library.js"></script>
+<script src="assets/js/notes/css.js"></script>
+<script src="assets/js/notes/js.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/tests.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/schedule.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+/* ---- Exam Study nav link ----
+   Same codebase, one origin in production (/exam/), a separate server on
+   port 3000 in local dev. Resolve once, then ping before navigating. */
+(function () {
+  function resolveExamUrl() {
+    if (typeof window.EXAM_STUDY_URL === 'string' && window.EXAM_STUDY_URL) {
+      return window.EXAM_STUDY_URL;
+    }
+    var host = window.location.hostname;
+    var isLocal = window.location.protocol === 'file:' || host === '' ||
+      host === 'localhost' || host === '127.0.0.1';
+    // Local: the exam app is a separate process on port 3000.
+    // Hosted (e.g. Netlify): both apps share the origin, exam lives at /exam/.
+    return isLocal ? 'http://localhost:3000' : '/exam/';
+  }
+
+  /* The ping path differs by target: an absolute exam origin exposes the API
+     at its own /api/, while the same-origin /exam/ app uses the site /api/. */
+  function pingUrl(examUrl) {
+    return /^https?:/i.test(examUrl)
+      ? examUrl.replace(/\/+$/, '') + '/api/csrf.php'
+      : '/api/csrf.php';
+  }
+
+  var link = document.getElementById('nav-exam-study');
+  if (!link) return;
+
+  var EXAM_URL = resolveExamUrl();
+  link.href = EXAM_URL;
+  link.setAttribute('data-exam-url', EXAM_URL);
+
+  function notRunning() {
+    var text = 'Exam Study server is not running. Start it with "npm run dev" in the learning folder, then try again.';
+    if (window.UI && typeof window.UI.showToast === 'function') {
+      window.UI.showToast(text, 'error');
+    } else if (typeof showToast === 'function') {
+      showToast(text, 'error');
+    } else {
+      alert(text);
+    }
+  }
+
+  link.addEventListener('click', function (e) {
+    e.preventDefault();
+    /* Ping with a short timeout. no-cors keeps this working even when the
+       dashboard is opened from disk (file://) or another local port, where a
+       normal cross-origin read would be blocked and look like a dead server. */
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
+
+    fetch(pingUrl(EXAM_URL), {
+      method: 'GET',
+      mode: 'no-cors',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function () {
+      clearTimeout(timer);
+      window.location.href = EXAM_URL;
+    }).catch(function () {
+      clearTimeout(timer);
+      notRunning();
+    });
+  });
+})();
+</script>
+</body>
+</html>

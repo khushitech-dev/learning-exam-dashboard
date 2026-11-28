@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study theme - choose one</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #111; color: #eee; padding: 28px;
+  }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  .lead { color: #999; font-size: 14px; margin-bottom: 8px; max-width: 900px; line-height: 1.6; }
+  .hint { color: #7a7a7a; font-size: 13px; margin-bottom: 26px; }
+  .hint b { color: #ccc; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(430px, 1fr)); gap: 20px; }
+
+  .opt {
+    border: 3px solid #333; border-radius: 14px; overflow: hidden;
+    cursor: pointer; transition: border-color .15s, transform .15s;
+    background: #000;
+  }
+  .opt:hover { transform: translateY(-2px); border-color: #666; }
+  .opt.picked { border-color: #6ee7a8; }
+  .opt-head { padding: 12px 14px; background: #1a1a1a; display: flex; align-items: center; gap: 10px; }
+  .opt-head .n { font-weight: 700; font-size: 14px; }
+  .opt-head .tag { font-size: 11px; color: #999; }
+  .opt-head .sw { margin-left: auto; display: flex; gap: 4px; }
+  .opt-head .sw i { width: 15px; height: 15px; border-radius: 4px; display: block; }
+  .picked-badge { display: none; font-size: 11px; color: #6ee7a8; font-weight: 700; }
+  .opt.picked .picked-badge { display: inline; }
+
+  .why { padding: 10px 14px; font-size: 12.5px; color: #999; line-height: 1.6; background: #151515; border-top: 1px solid #262626; }
+  .why b { color: #ddd; }
+
+  /* ---- the mockup, themed by inline CSS vars ---- */
+  .mv { display: grid; grid-template-columns: 92px 1fr; height: 268px; overflow: hidden; }
+  .sb { background: var(--side); padding: 10px 8px; border-right: 1px solid var(--bd); }
+  .sb .logo { font-size: 11px; font-weight: 800; color: var(--tx); margin-bottom: 10px; line-height: 1.3; }
+  .sb .n { font-size: 10.5px; color: var(--mu); padding: 5px 7px; border-radius: 6px; margin-bottom: 2px; }
+  .sb .n.on { background: var(--na); color: var(--nat); font-weight: 600; }
+  .mn { background: var(--bg); padding: 12px; overflow: hidden; }
+  .mn .ttl { font-size: 13px; font-weight: 700; color: var(--tx); margin-bottom: 3px; }
+  .mn .sub { font-size: 10.5px; color: var(--mu); margin-bottom: 11px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cd { background: var(--sf); border: 1px solid var(--bd); border-radius: 9px; padding: 9px; }
+  .cd .t { font-size: 10.5px; font-weight: 600; color: var(--tx); margin-bottom: 6px; }
+  .pg { height: 5px; background: var(--sf3); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .pg i { display: block; height: 100%; background: var(--pr); border-radius: 99px; }
+  .cd .m { font-size: 9.5px; color: var(--mu); }
+  .btns { display: flex; gap: 5px; margin-top: 8px; }
+  .btns span { font-size: 9px; padding: 3px 7px; border-radius: 5px; background: var(--sf3); color: var(--mu); }
+  .btns span.p { background: var(--pr); color: var(--onp); font-weight: 600; }
+  .note { margin-top: 8px; background: var(--sf); border: 1px solid var(--bd); border-left: 3px solid var(--pr);
+          border-radius: 7px; padding: 8px 9px; }
+  .note .h { font-size: 10px; font-weight: 700; color: var(--tx); margin-bottom: 4px; }
+  .note .l { font-size: 9.5px; color: var(--mu); line-height: 1.55; }
+  .note ul { margin: 4px 0 0 13px; }
+  .note li { font-size: 9.5px; color: var(--mu); line-height: 1.6; }
+  code { font-family: Consolas, monospace; background: var(--sf3); color: var(--ac);
+         padding: 1px 4px; border-radius: 3px; font-size: 9px; }
+
+  .modes { display: flex; gap: 6px; padding: 9px 14px; background: #151515; border-top: 1px solid #262626; align-items: center; }
+  .modes b { font-size: 11.5px; color: #bbb; margin-right: 2px; }
+  .modes label { font-size: 11px; color: #888; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  .modes input { accent-color: #6ee7a8; cursor: pointer; }
+  .out { margin-top: 24px; padding: 14px; background: #1a1a1a; border: 1px solid #2e2e2e; border-radius: 10px;
+         font-size: 13px; color: #bbb; line-height: 1.7; }
+  .out b { color: #6ee7a8; }
+</style>
+</head>
+<body>
+
+<h1>Kaun sa "study environment" feel chahiye?</h1>
+<p class="lead">Har card ek poori color scheme hai - dashboard ka real look (sidebar, cards, progress bar, buttons, notes box) usi palette me render kiya gaya hai. Light aur dark dono diye hain. Card pe click karke chunein, aur neeche default mode chunein (din me padhai ho to light, raat ko to dark).</p>
+<p class="hint">Note: Aapka <b>exam app</b> bhi isi palette me aayega taake dono pages ek jaise lagein.</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="out">
+  Aapki choice: <b id="pick">kuch nahi chuna abhi</b><br>
+  Default mode: <b id="mode">—</b>
+</div>
+
+<script>
+const SCHEMES = [
+  {
+    id: "midnight-desk",
+    name: "1. Midnight Desk",
+    tag: "dark academia - desk lamp at night",
+    why: "Sabse zyada <b>study / focus</b> wala feel. Gehri neeli (navy) background + <b>chandni ki sardi</b> white text + <b>table lamp ka gold</b> accent. Raat ko padhne ke liye banta hai, screen ki chamak aankhon me nahi chadakti. English books / study desk wali vibe.",
+    light: {
+      bg:"#f4f1ea", sf:"#fffdf8", sf3:"#e9e4d7", bd:"#ded7c6",
+      tx:"#2a2620", mu:"#6d6558", side:"#efeade", na:"#e4dcc7", nat:"#5a4a1e",
+      pr:"#8a6d1f", onp:"#fffdf8", ac:"#6b4a2f"
+    },
+    dark: {
+      bg:"#10151f", sf:"#171d29", sf3:"#232b3a", bd:"#2b3444",
+      tx:"#e6e1d6", mu:"#8e94a3", side:"#0c111a", na:"#2a2a1c", nat:"#d4a656",
+      pr:"#c9a227", onp:"#10151f", ac:"#d4a656"
+    }
+  },
+  {
+    id: "old-library",
+    name: "2. Old Library",
+    tag: "purani kitaabein, garm kaghaz",
+    why: "<b>Garm sepia</b> kaghaz + <b>library ka gehra hari</b> + chamda brown. Notebook / kitaab / khidki wali shaanti. Jo log technical cheezein parhte waqt coffee aur diary ka mehsoas chahte hain, unke liye. Text bilkul aam kaal jaisa, toh lagne me waqt nahi lagta.",
+    light: {
+      bg:"#f2ece0", sf:"#fbf7ef", sf3:"#e8e0cf", bd:"#d8cdb6",
+      tx:"#2b2620", mu:"#6f665a", side:"#eae2d1", na:"#dde2d2", nat:"#3f5236",
+      pr:"#4a5d43", onp:"#fbf7ef", ac:"#8b5e3c"
+    },
+    dark: {
+      bg:"#1a1712", sf:"#221f19", sf3:"#2d2921", bd:"#3a352a",
+      tx:"#e8e0cf", mu:"#9c9182", side:"#14120e", na:"#2b2a20", nat:"#a8bd96",
+      pr:"#8fae7d", onp:"#1a1712", ac:"#c99b6a"
+    }
+  },
+  {
+    id: "notebook-blue",
+    name: "3. Study Notebook",
+    tag: "lined notebook + ink blue pen",
+    why: "Sab se <b>saaf, professional aur bharosa</b>. Halki cream page + <b>samundari neela</b> accent. Woh "padi hui kitaab" wali feeling - par modern aur low-chill. Agar aap sirf kaam khatam karna chahte hain bina mood change kiye, yeh sab se kam distractor hai.",
+    light: {
+      bg:"#f6f5f1", sf:"#ffffff", sf3:"#eceae4", bd:"#e2e0d9",
+      tx:"#1f2933", mu:"#66707a", side:"#faf9f6", na:"#e7ecf4", nat:"#2d4a7c",
+      pr:"#2d4a7c", onp:"#ffffff", ac:"#b4763a"
+    },
+    dark: {
+      bg:"#15181c", sf:"#1c2026", sf3:"#272d35", bd:"#2e353f",
+      tx:"#e6e9ed", mu:"#9099a4", side:"#111418", na:"#1e2a3d", nat:"#8fb0dd",
+      pr:"#6f9bd4", onp:"#15181c", ac:"#d1a06a"
+    }
+  },
+  {
+    id: "warm-focus",
+    name: "4. Warm Focus",
+    tag: "low-glare, screen-shy",
+    why: "<b>Sab se kam rang</b> - lagbhag grey hi, sirf ek halka warm accent. Jo log saturated colors se thak jaate hain unke liye. Koi bhi cheez aankhon ko nahi kheenchti, focus nahi toot-ta. Raat ko dark version (<code>#1a1815</code>) bilkul neela nahi hai, toh neeche wali neeli chamak nahi aati.",
+    light: {
+      bg:"#f2f0ec", sf:"#faf9f7", sf3:"#e7e4de", bd:"#ddd9d1",
+      tx:"#2a2824", mu:"#6e6a62", side:"#efede8", na:"#e6e2d9", nat:"#4a4740",
+      pr:"#6b6659", onp:"#faf9f7", ac:"#7a6a4f"
+    },
+    dark: {
+      bg:"#1a1815", sf:"#23211d", sf3:"#2e2b26", bd:"#3a362f",
+      tx:"#e4e0d8", mu:"#96918a", side:"#151412", na:"#2d2a24", nat:"#c4bdaf",
+      pr:"#b3a88c", onp:"#1a1815", ac:"#c4a67a"
+    }
+  }
+];
+
+const grid = document.getElementById("grid");
+let picked = null, mode = "light";
+
+function mock(s) {
+  return `
+  <div class="mv" style="--bg:${s.bg};--sf:${s.sf};--sf3:${s.sf3};--bd:${s.bd};--tx:${s.tx};--mu:${s.mu};--side:${s.side};--na:${s.na};--nat:${s.nat};--pr:${s.pr};--onp:${s.onp};--ac:${s.ac}">
+    <div class="sb">
+      <div class="logo">STUDY<br>DASH</div>
+      <div class="n on">Dashboard</div>
+      <div class="n">Schedule</div>
+      <div class="n">Tests</div>
+      <div class="n">Summaries</div>
+      <div class="n">Analytics</div>
+    </div>
+    <div class="mn">
+      <div class="ttl">JavaScript</div>
+      <div class="sub">25 topics &middot; 18 complete</div>
+      <div class="cards">
+        <div class="cd">
+          <div class="t">Promises</div>
+          <div class="pg"><i style="width:72%"></i></div>
+          <div class="m">18 / 25 done</div>
+          <div class="btns"><span class="p">Read notes</span><span>Copy</span></div>
+        </div>
+        <div class="cd">
+          <div class="t">Async / Await</div>
+          <div class="pg"><i style="width:54%"></i></div>
+          <div class="m">In progress</div>
+          <div class="btns"><span class="p">Read notes</span><span>Print</span></div>
+        </div>
+      </div>
+      <div class="note">
+        <div class="h">Promises &mdash; key points</div>
+        <div class="l">States: pending &rarr; fulfilled / rejected.</div>
+        <ul>
+          <li>Chain with <code>.then().catch()</code></li>
+          <li>Parallel work uses <code>Promise.all</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+}
+
+SCHEMES.forEach(s => {
+  const el = document.createElement("div");
+  el.className = "opt";
+  el.innerHTML = `
+    <div class="opt-head">
+      <div>
+        <div class="n">${s.name}</div>
+        <div class="tag">${s.tag}</div>
+      </div>
+      <div class="sw">
+        <i style="background:${s.light.bg}"></i><i style="background:${s.light.pr}"></i>
+        <i style="background:${s.dark.bg}"></i><i style="background:${s.dark.pr}"></i>
+      </div>
+      <span class="picked-badge">&#10003; CHUNA HUA</span>
+    </div>
+    <div class="lp">${mock(s.light)}</div>
+    <div class="dp" style="display:none">${mock(s.dark)}</div>
+    <div class="why">${s.why}</div>
+    <div class="modes">
+      <b>Mode:</b>
+      <label><input type="radio" name="m_${s.id}" value="light" checked> Light</label>
+      <label><input type="radio" name="m_${s.id}" value="dark"> Dark</label>
+      <span class="tag" style="margin-left:auto;font-size:11px;color:#666">preview me switch karein</span>
+    </div>`;
+
+  el.querySelectorAll("input[type=radio]").forEach(r => {
+    r.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const d = r.value === "dark";
+      el.querySelector(".lp").style.display = d ? "none" : "block";
+      el.querySelector(".dp").style.display = d ? "block" : "none";
+    });
+  });
+
+  el.addEventListener("click", () => {
+    document.querySelectorAll(".opt").forEach(o => o.classList.remove("picked"));
+    el.classList.add("picked");
+    picked = s;
+    document.getElementById("pick").textContent = s.name + " (" + s.tag + ")";
+    const sel = el.querySelector("input[name=m_" + s.id + "]:checked");
+    mode = sel ? sel.value : "light";
+    document.getElementById("mode").textContent = mode === "dark" ? "Dark (raat ke liye)" : "Light (din ke liye)";
+  });
+
+  grid.appendChild(el);
+});
+</script>
+</body>
+</html>

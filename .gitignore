@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# secrets — never commit real values
+.env
+.env.local
+
+# Netlify CLI local state
+.netlify/
+
+# generated publish directory (rebuilt by scripts/build-site.js)
+public/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Uploaded PDF files
+exam/uploads/
