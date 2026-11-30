@@ -147,10 +147,14 @@ async function aiPostGeminiNative(key, payload, timeoutMs, model) {
   return { http: response.status, body, error: 'Gemini: unexpected response format' };
 }
 
-// Gentle pacing between consecutive AI calls (12.5s for remote, 1s local).
+// Pacing between consecutive AI calls. Gemini's free tier allows ~5/min,
+// OpenRouter's allows 20/min; stay under both without blowing the function timeout.
 const _state = { lastCallAt: 0 };
 async function pace(baseUrl) {
-  const space = isLocalAi(baseUrl) ? 1.0 : 12.5;
+  const provider = String((_postCfgRef && _postCfgRef.provider) || '').toLowerCase();
+  let space = 3.5;
+  if (isLocalAi(baseUrl)) space = 1.0;
+  else if (provider.indexOf('gemini') !== -1) space = 12.5;
   const now = Date.now();
   if (_state.lastCallAt > 0) {
     const gap = space * 1000 - (now - _state.lastCallAt);
@@ -168,8 +172,10 @@ async function aiPost(baseUrl, key, payload, timeout = 180) {
     baseUrl = baseUrl.replace(/\/v1(\/(openai|chat\/completions))?$/i, '').replace(/\/$/, '');
   }
 
-  // Timeout: remote = 120s, local = 180s
-  if (timeout === 180) timeout = local ? 180 : 120;
+  // Give remote providers enough time to finish a JSON answer batch; callers
+  // now save each completed batch immediately, so a slow batch never wipes out
+  // answers that were already generated.
+  if (timeout === 180) timeout = local ? 180 : 60;
   const timeoutMs = timeout * 1000;
 
   await pace(baseUrl);
@@ -249,6 +255,8 @@ async function aiPostWithRetry(baseUrl, key, payload, maxAttempts = 3) {
     if (r.http === 200) return r;
 
     const isTimeout = r.http === 0 && r.error && /timed out/i.test(r.error);
+    if (isTimeout) return r;
+
     const transient = [408, 429, 503].includes(r.http) || (r.http === 0 && r.error);
     if (!transient || attempt >= maxAttempts) return r;
 

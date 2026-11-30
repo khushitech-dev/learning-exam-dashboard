@@ -189,7 +189,7 @@ function parseImportantQuestions(raw) {
     .map((s) => s.replace(/\s+/g, ' ').trim())
     .filter((s) => s !== '');
   const skipRe = /^(?:--- Page \d+ ---|Page \d+(?:\s+of\s+\d+)?|Important Questions?|Section [A-D]|Answers?|Solutions?|Marks?:|Time:?)/i;
-  const startRe = /^(?:q(?:uestion)?\.?\s*\d+\s*[\).:.-]?|\d{1,3}\s*[\).:]|\(\d{1,3}\))\s*\S/i;
+  const startRe = /^(?:q(?:uestion)?\.?\s*(?:no\.?\s*)?\d{1,3}\s*[\).:.-]?|\d{1,3}\s*[\).:]|\(\d{1,3}\)|(?:[ivxlcdm]{1,5})\s*[\).:])\s*\S/i;
   const items = [];
   let current = '';
 
@@ -228,6 +228,37 @@ function classifyQuestion(text) {
   if (/\b(?:differentiate|compare|distinguish)\b/i.test(text)) return 'long_answer';
   if (text.length > 140 || /\b(?:explain|describe|discuss|how|why)\b/i.test(text)) return 'short_answer';
   return 'short_answer';
+}
+
+function extractImportantAnswers(parsed) {
+  const out = {};
+  if (!parsed || typeof parsed !== 'object') return out;
+  let list = null;
+  if (Array.isArray(parsed)) list = parsed;
+  else {
+    for (const key of ['answers', 'items', 'qa', 'qa_pairs', 'questions', 'results']) {
+      if (Array.isArray(parsed[key])) { list = parsed[key]; break; }
+    }
+  }
+  if (!list) return out;
+  const indices = list.map((e) => parseInt(e && e.index, 10)).filter((n) => Number.isFinite(n));
+  const base = indices.length ? Math.min(...indices) : 0;
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    if (!e || typeof e !== 'object') continue;
+    const answer = String(
+      e.answer || e.correct_answer || e.model_answer || e.answer_text || e.solution || e.text || ''
+    ).trim();
+    if (answer === '') continue;
+    const idx = parseInt(e.index, 10);
+    const key = Number.isFinite(idx) ? Math.max(0, idx - base) : i;
+    out[key] = {
+      answer,
+      explanation: String(e.explanation || e.why || e.mark_scheme || e.reason || '').trim(),
+      type: String(e.type || e.question_type || '').trim(),
+    };
+  }
+  return out;
 }
 
 async function ensureImportantChapter(db, subjectId) {
@@ -271,32 +302,27 @@ async function handleImportantUpload(req, res) {
 
   const chapterId = await ensureImportantChapter(db, subjectId);
   const saved = [];
+  const errors = [];
   const batchSize = 4;
   const batches = [];
   for (let i = 0; i < questions.length; i += batchSize) batches.push(questions.slice(i, i + batchSize));
 
-  let guardTimer;
-  let guardWon = false;
-  const settled = await Promise.race([
-    Promise.allSettled(batches.map((batch) => aiOpenai(db, [
-      { role: 'system', content: importantQuestionsSystemPrompt() },
-      { role: 'user', content: importantQuestionsUserPrompt(String(subjectRows[0].name), 'Important Questions', batch) },
-    ], '', 2048))),
-    new Promise((resolve) => { guardTimer = setTimeout(() => { guardWon = true; resolve([]); }, 24000); }),
-  ]);
-  clearTimeout(guardTimer);
-
-  const errors = [];
-  for (let k = 0; k < settled.length; k++) {
-    if (settled[k].status !== 'fulfilled') {
-      errors.push(String((settled[k].reason && settled[k].reason.message) || 'AI request failed').slice(0, 300));
+  for (let k = 0; k < batches.length; k++) {
+    const batch = batches[k];
+    let parsed;
+    try {
+      parsed = await aiOpenai(db, [
+        { role: 'system', content: importantQuestionsSystemPrompt() },
+        { role: 'user', content: importantQuestionsUserPrompt(String(subjectRows[0].name), 'Important Questions', batch) },
+      ], '', 4096);
+    } catch (e) {
+      errors.push(String((e && e.message) || 'AI request failed').slice(0, 300));
       continue;
     }
-    const answers = Array.isArray(settled[k].value.answers) ? settled[k].value.answers : [];
-    const batch = batches[k];
 
+    const answers = extractImportantAnswers(parsed);
     for (let j = 0; j < batch.length; j++) {
-      const entry = answers.find((a) => a && Number(a.index) === j + 1) || answers[j];
+      const entry = answers[j];
       const answer = String((entry && entry.answer) || '').trim();
       if (answer === '') continue;
 
@@ -321,9 +347,8 @@ async function handleImportantUpload(req, res) {
     }
   }
 
-  if (saved.length === 0 && (errors.length || guardWon)) {
-    return fail(res, guardWon ? 504 : 502,
-      errors[0] || 'AI generation took too long. Please retry with fewer questions.');
+  if (saved.length === 0 && errors.length) {
+    return fail(res, 502, errors[0]);
   }
 
   return ok(res, {
@@ -332,7 +357,8 @@ async function handleImportantUpload(req, res) {
     questions_found: questions.length,
     answers_generated: saved.length,
     incomplete: saved.length < questions.length,
-    note: errors[0] || (guardWon ? 'Some answers were still generating when the request finished.' : ''),
+    note: errors[0] || (saved.length < questions.length
+      ? 'Some answers could not be generated. Re-upload to fill the missing ones.' : ''),
     items: saved,
   });
 }

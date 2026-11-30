@@ -124,7 +124,7 @@
       gemini: { base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-3.6-flash', hint: 'FREE. Key at https://aistudio.google.com/apikey (Google account needed). NOTE: free tier is limited to ~20 requests per day (5 per minute). That is enough to generate one chapter per day. The quota resets at midnight (Pacific time).' },
       groq: { base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', hint: 'FREE. Get a key at https://console.groq.com/keys. Very fast; free tier has per-minute request limits.' },
       ollama: { base: 'http://localhost:11434/v1', model: 'qwen2.5:3b', hint: '100% LOCAL & FREE — no API key, no limit. Use this if you want local AI that runs on your own computer. Note: keep the Ollama app running.' },
-      openrouter: { base: 'https://openrouter.ai/api/v1', model: 'moonshotai/kimi-k2-0711:free', hint: 'FREE key at https://openrouter.ai/keys. Use a model with ":free" in its name to avoid charges.' },
+      openrouter: { base: 'https://openrouter.ai/api/v1', model: 'nvidia/nemotron-3.5-lightning:free', hint: 'FREE key at https://openrouter.ai/keys. Free models share 50 requests/day (resets 00:00 UTC); use ":free" models to avoid charges.' },
       custom: { base: '', model: '', hint: 'Any endpoint that speaks the OpenAI chat/completions API (e.g. a local server or your own key service).' },
     };
 

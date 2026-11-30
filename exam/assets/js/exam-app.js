@@ -719,7 +719,13 @@
         try {
           const res = await ui.api('api/questions.php', { method: 'POST', form, raw: true });
           renderImpAnswers(res.data.items, 'Generated Answers');
-          ui.toast('Answers generated: ' + (res.data.answers_generated || 0) + '/' + (res.data.questions_found || 0), 'success');
+          const generated = res.data.answers_generated || 0;
+          if (generated === 0) {
+            ui.toast(res.data.note || 'No answers generated. Check the AI key in Settings → AI Generation, then retry.', 'error');
+          } else {
+            ui.toast('Answers generated: ' + generated + '/' + (res.data.questions_found || 0), 'success');
+            if (res.data.note) ui.toast(res.data.note, 'warning');
+          }
         } catch (e) {
           document.getElementById('exam-imp-progress').innerHTML = '';
           ui.toast(e.message, 'error');
